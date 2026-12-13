@@ -401,7 +401,7 @@ export function Formula({ d, set, r, custom, history, notify, load }) {
             );
           })}
         </div>
-        {r.error && <p role="alert">{label(r.error)}</p>}
+        {r.issue && <p role="alert">{label(r.issue)}</p>}
         <Advanced
           name={t("Batch record & cost settings", "批次资料与成本设置")}
         >

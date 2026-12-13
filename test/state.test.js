@@ -53,3 +53,18 @@ test("per-item split", () =>
   ));
 test("quick split without densities", () =>
   assert.equal(calc(defaults).parts[0].mL, 5));
+test("scale residual is independent of validation", () => {
+  const r = calc({
+    ...defaults,
+    mode: "reverse",
+    amount: 500,
+    unit: "g",
+    target: 10,
+  });
+  assert.equal(r.issue, undefined);
+  assert.ok(Math.abs(r.error) > 0);
+  assert.equal(
+    calc({ ...defaults, mode: "reverse", target: 100 }).issue,
+    "RATIO",
+  );
+});

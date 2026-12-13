@@ -527,8 +527,8 @@ export function Quick({ d, set, r, edit }) {
           <h2>
             {conv ? t("Conversion", "换算结果") : t("Batch result", "配料结果")}
           </h2>
-          {r.error ? (
-            <p role="alert">{label(r.error)}</p>
+          {r.issue ? (
+            <p role="alert">{label(r.issue)}</p>
           ) : dose ? (
             <>
               <Metric l={t("Active", "有效成分")} v={r.activeMg} unit="mg" />

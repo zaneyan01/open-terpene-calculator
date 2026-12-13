@@ -173,6 +173,6 @@ export function calc(d) {
     });
     return { ...r, ...f, rows };
   } catch (e) {
-    return { error: e.message };
+    return { issue: e.message };
   }
 }

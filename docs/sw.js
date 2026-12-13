@@ -1,6 +1,6 @@
 
-const key='open-terpene-'+"503b64b0b00905a6"
-const files=["./Inter-LICENSE.txt","./METHODS.md","./icon-192.png","./icon-512.png","./icon.svg","./index.html","./inter.woff2","./llms.txt","./manifest.webmanifest","./assets/index-BFyh4JP7.js","./assets/index-CFfqB4BY.css","./schemas/adjust.json","./schemas/batch.json","./schemas/coa.json","./schemas/convert.json","./schemas/dose.json","./schemas/formula.json","./schemas/lookup.json","./schemas/normalize.json","./schemas/reverse.json","./schemas/servings.json","./schemas/tools.json"]
+const key='open-terpene-'+"4f43cd93b67e6db7"
+const files=["./Inter-LICENSE.txt","./METHODS.md","./icon-192.png","./icon-512.png","./icon.svg","./index.html","./inter.woff2","./llms.txt","./manifest.webmanifest","./assets/index-CFfqB4BY.css","./assets/index-Dnwd7eBh.js","./schemas/adjust.json","./schemas/batch.json","./schemas/coa.json","./schemas/convert.json","./schemas/dose.json","./schemas/formula.json","./schemas/lookup.json","./schemas/normalize.json","./schemas/reverse.json","./schemas/servings.json","./schemas/tools.json"]
 self.addEventListener('install',e=>e.waitUntil(caches.open(key).then(c=>c.addAll(files)).then(()=>self.skipWaiting())))
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('open-terpene-')&&k!==key).map(k=>caches.delete(k)))).then(()=>self.clients.claim())))
 self.addEventListener('fetch',e=>{

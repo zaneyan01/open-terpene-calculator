@@ -364,7 +364,7 @@ function App() {
                 {actions.map(([Icon, l, fn], i) => (
                   <button
                     key={i}
-                    disabled={i < 3 && !!r.error}
+                    disabled={i < 3 && !!r.issue}
                     title={l}
                     aria-label={l}
                     onClick={fn}
@@ -524,7 +524,7 @@ function App() {
           </div>
         )}
       </div>
-      {!r.error && <Sheet d={d} r={r} />}
+      {!r.issue && <Sheet d={d} r={r} />}
     </>
   );
 }
