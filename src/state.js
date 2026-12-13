@@ -157,6 +157,11 @@ export function calc(d) {
     if (scene) amount = run("servings", { unit, each, pieces }).amount;
     if (mode === "convert") return { ...run(mode, d), conversion: true };
     const r = run(mode, { ...d, amount });
+    if (mode === "adjust") {
+      const final = run("batch", { amount: r.total, unit, target: d.target });
+      r.terpenes = final.terpenes;
+      r.base = final.base;
+    }
     let ratio = mode === "adjust" ? 0 : d.diluent;
     let rows = [
       ["terp", d.target, d.terpD],

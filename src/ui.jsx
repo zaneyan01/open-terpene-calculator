@@ -407,7 +407,13 @@ export function Quick({ d, set, r, edit }) {
               <Field
                 {...p}
                 k="doseValue"
-                l={t("Target", "目标值") + " · " + d.doseMode}
+                l={
+                  t("Target", "目标值") +
+                  " · " +
+                  (d.doseMode === "mg/serving"
+                    ? t("mg/serving", "mg/份")
+                    : d.doseMode)
+                }
               />
               {density}
               <Field
@@ -609,9 +615,13 @@ export function Quick({ d, set, r, edit }) {
                         v={[r.terpenes, r.base, r.diluent][i]}
                         unit={label(unit)}
                       />
-                      {x.g != null && x.mL != null && (
+                      {x.g != null && (
                         <small>
-                          {isMass(unit) ? fmt(x.mL) + " mL" : fmt(x.g) + " g"} ·{" "}
+                          {isMass(unit)
+                            ? x.mL != null
+                              ? fmt(x.mL) + " mL · "
+                              : ""
+                            : fmt(x.g) + " g · "}
                           {t("weigh", "称量")} {fmt(x.rounded)} g (Δ{" "}
                           {fmt(x.error)} g)
                         </small>

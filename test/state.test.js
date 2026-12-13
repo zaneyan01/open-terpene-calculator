@@ -68,3 +68,14 @@ test("scale residual is independent of validation", () => {
     "RATIO",
   );
 });
+test("adjust displays corrected components and delta", () => {
+  const r = calc({
+    ...defaults,
+    mode: "adjust",
+    amount: 100,
+    current: 12,
+    target: 10,
+    unit: "g",
+  });
+  assert.deepEqual([r.addBase, r.base, r.terpenes], [20, 108, 12]);
+});

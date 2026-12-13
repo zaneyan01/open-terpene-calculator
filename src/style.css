@@ -1012,9 +1012,7 @@ dialog .flex button {
 nav button {
   align-self: stretch;
 }
-.header {
-  min-width: 0;
-}
+
 @media (max-width: 760px) {
   nav button {
     align-self: auto;
