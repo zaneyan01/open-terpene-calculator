@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "amount": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "unit": {
+      "type": "string",
+      "enum": [
+        "L",
+        "kg"
+      ]
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "ppm",
+        "mg/L",
+        "mg/serving"
+      ]
+    },
+    "value": {
+      "type": "number",
+      "minimum": 0
+    },
+    "density": {
+      "anyOf": [
+        {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "pieces": {
+      "default": 1,
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "strength": {
+      "default": 100,
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 100
+    }
+  },
+  "required": [
+    "amount",
+    "unit",
+    "mode",
+    "value"
+  ]
+}

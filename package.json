@@ -1,0 +1,45 @@
+{
+  "name": "open-terpene-calculator",
+  "version": "1.0.0",
+  "license": "MIT",
+  "type": "module",
+  "description": "Bilingual formulation math, CLI and MCP server by TERPLAX",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zaneyan01/open-terpene-calculator.git"
+  },
+  "homepage": "https://zaneyan01.github.io/open-terpene-calculator/",
+  "exports": "./engine/index.js",
+  "bin": {
+    "open-terpene": "bin/main.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "engine",
+    "bin",
+    "schemas",
+    "CHANGELOG.md",
+    "FEATURES.md",
+    "METHODS.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "dev": "vite",
+    "build": "node scripts/schema.js && vite build --base ./ --outDir docs --emptyOutDir && node scripts/cache.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "lucide-react": "^1.91.0",
+    "lz-string": "^1.5.0",
+    "papaparse": "^5.7.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^8.4.2"
+  }
+}

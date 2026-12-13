@@ -1,0 +1,754 @@
+[
+  {
+    "name": "convert",
+    "description": "Convert units. Density in g/mL, drop in mL/drop. fl oz and gal are US.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "unit": {
+          "type": "string",
+          "enum": [
+            "mg",
+            "g",
+            "kg",
+            "oz",
+            "lb",
+            "mL",
+            "L",
+            "fl oz",
+            "gal",
+            "imp fl oz",
+            "imp gal",
+            "US bbl",
+            "drop"
+          ]
+        },
+        "drop": {
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "to": {
+          "type": "string",
+          "enum": [
+            "mg",
+            "g",
+            "kg",
+            "oz",
+            "lb",
+            "mL",
+            "L",
+            "fl oz",
+            "gal",
+            "imp fl oz",
+            "imp gal",
+            "US bbl",
+            "drop"
+          ]
+        },
+        "density": {
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "amount",
+        "unit",
+        "to"
+      ]
+    }
+  },
+  {
+    "name": "batch",
+    "description": "Split final quantity by final percentages. Same basis as unit.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "unit": {
+          "type": "string",
+          "enum": [
+            "mg",
+            "g",
+            "kg",
+            "oz",
+            "lb",
+            "mL",
+            "L",
+            "fl oz",
+            "gal",
+            "imp fl oz",
+            "imp gal",
+            "US bbl",
+            "drop"
+          ]
+        },
+        "drop": {
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "target": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "diluent": {
+          "default": 0,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "repeat": {
+          "default": 1,
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "amount",
+        "unit",
+        "target"
+      ]
+    }
+  },
+  {
+    "name": "reverse",
+    "description": "Start with pure base and calculate additions as percentages of final total.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "unit": {
+          "type": "string",
+          "enum": [
+            "mg",
+            "g",
+            "kg",
+            "oz",
+            "lb",
+            "mL",
+            "L",
+            "fl oz",
+            "gal",
+            "imp fl oz",
+            "imp gal",
+            "US bbl",
+            "drop"
+          ]
+        },
+        "drop": {
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "target": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "diluent": {
+          "default": 0,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "amount",
+        "unit",
+        "target"
+      ]
+    }
+  },
+  {
+    "name": "adjust",
+    "description": "Correct existing mixture by adding pure component or pure base. Percent on input basis.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "unit": {
+          "type": "string",
+          "enum": [
+            "mg",
+            "g",
+            "kg",
+            "oz",
+            "lb",
+            "mL",
+            "L",
+            "fl oz",
+            "gal",
+            "imp fl oz",
+            "imp gal",
+            "US bbl",
+            "drop"
+          ]
+        },
+        "drop": {
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "current": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "target": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "amount",
+        "unit",
+        "current",
+        "target"
+      ]
+    }
+  },
+  {
+    "name": "normalize",
+    "description": "Rebalance unlocked rows to 100 percent.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "rows": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "zh": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "category": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "cas": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "source": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "odor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "scent": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "density": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "price": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "bp": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "high": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "temp": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "flash": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "mw": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "vp": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "percent": {
+                "type": "number",
+                "minimum": 0
+              },
+              "locked": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "name",
+              "percent"
+            ]
+          }
+        }
+      },
+      "required": [
+        "rows"
+      ]
+    }
+  },
+  {
+    "name": "formula",
+    "description": "Scale composition. Density g/mL, price per g, mw g/mol, bp and flash Celsius, vp mmHg at 20 C. Estimates only, never safety limits.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "unit": {
+          "type": "string",
+          "enum": [
+            "mg",
+            "g",
+            "kg",
+            "oz",
+            "lb",
+            "mL",
+            "L",
+            "fl oz",
+            "gal",
+            "imp fl oz",
+            "imp gal",
+            "US bbl",
+            "drop"
+          ]
+        },
+        "drop": {
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "basis": {
+          "type": "string",
+          "enum": [
+            "mass",
+            "volume"
+          ]
+        },
+        "rows": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "zh": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "category": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "cas": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "source": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "odor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "scent": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "density": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "price": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "bp": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "high": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "temp": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "flash": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "mw": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "vp": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "percent": {
+                "type": "number",
+                "minimum": 0
+              },
+              "locked": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "name",
+              "percent"
+            ]
+          }
+        },
+        "precision": {
+          "default": 0.01,
+          "anyOf": [
+            {
+              "type": "number",
+              "const": 0.1
+            },
+            {
+              "type": "number",
+              "const": 0.01
+            },
+            {
+              "type": "number",
+              "const": 0.001
+            }
+          ]
+        },
+        "pieces": {
+          "default": 1,
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "amount",
+        "unit",
+        "basis",
+        "rows"
+      ]
+    }
+  },
+  {
+    "name": "servings",
+    "description": "Final quantity from number of pieces and quantity per piece.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "pieces": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "each": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "unit": {
+          "type": "string",
+          "enum": [
+            "mg",
+            "g",
+            "kg",
+            "oz",
+            "lb",
+            "mL",
+            "L",
+            "fl oz",
+            "gal",
+            "imp fl oz",
+            "imp gal",
+            "US bbl",
+            "drop"
+          ]
+        }
+      },
+      "required": [
+        "pieces",
+        "each",
+        "unit"
+      ]
+    }
+  },
+  {
+    "name": "dose",
+    "description": "Final mass ppm (mg/kg), mg/L or mg per serving to stock mass. Strength percent by mass. Density of final batch g/mL.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "unit": {
+          "type": "string",
+          "enum": [
+            "L",
+            "kg"
+          ]
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "ppm",
+            "mg/L",
+            "mg/serving"
+          ]
+        },
+        "value": {
+          "type": "number",
+          "minimum": 0
+        },
+        "density": {
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pieces": {
+          "default": 1,
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "strength": {
+          "default": 100,
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "amount",
+        "unit",
+        "mode",
+        "value"
+      ]
+    }
+  },
+  {
+    "name": "lookup",
+    "description": "Search source-linked reference ingredients by name or CAS.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "query": {
+          "default": "",
+          "type": "string"
+        }
+      }
+    }
+  },
+  {
+    "name": "coa",
+    "description": "Parse a simple two-column table of analyte and value. Review results before use.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit": {
+          "default": "%",
+          "type": "string",
+          "enum": [
+            "%",
+            "mg/g",
+            "ppm"
+          ]
+        }
+      },
+      "required": [
+        "text"
+      ]
+    }
+  }
+]

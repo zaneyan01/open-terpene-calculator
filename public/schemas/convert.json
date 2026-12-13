@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "amount": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "unit": {
+      "type": "string",
+      "enum": [
+        "mg",
+        "g",
+        "kg",
+        "oz",
+        "lb",
+        "mL",
+        "L",
+        "fl oz",
+        "gal",
+        "imp fl oz",
+        "imp gal",
+        "US bbl",
+        "drop"
+      ]
+    },
+    "drop": {
+      "anyOf": [
+        {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "to": {
+      "type": "string",
+      "enum": [
+        "mg",
+        "g",
+        "kg",
+        "oz",
+        "lb",
+        "mL",
+        "L",
+        "fl oz",
+        "gal",
+        "imp fl oz",
+        "imp gal",
+        "US bbl",
+        "drop"
+      ]
+    },
+    "density": {
+      "anyOf": [
+        {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "amount",
+    "unit",
+    "to"
+  ]
+}
