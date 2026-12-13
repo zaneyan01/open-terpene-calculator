@@ -11,7 +11,7 @@ test("MCP SDK client over stdio", async () => {
     }),
   );
   try {
-    assert.equal((await c.listTools()).tools.length, 10);
+    assert.equal((await c.listTools()).tools.length, 27);
     for (let [name, args, key, value] of [
       ["batch", { amount: 100, unit: "mL", target: 5 }, "base", 95],
       [

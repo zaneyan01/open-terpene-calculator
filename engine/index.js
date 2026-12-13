@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { library } from "./library.js";
+import { labSchemas, labTools, labDesc } from "./lab.js";
 export { library };
 const mass = { mg: 0.001, g: 1, kg: 1000, oz: 28.349523125, lb: 453.59237 };
 const volume = {
@@ -41,8 +42,29 @@ const row = z.object({
   vp: opt,
   percent: non,
   locked: z.boolean().optional(),
+  blendRows: z
+    .array(
+      z.object({
+        name: z.string(),
+        cas: str,
+        density: opt,
+        odor: str,
+        percent: pct,
+        path: z.array(z.string()),
+      }),
+    )
+    .optional(),
 });
 export const schemas = {
+  ...labSchemas,
+  bulk: z.object({
+    calls: z
+      .array(
+        z.object({ tool: z.string(), args: z.record(z.string(), z.unknown()) }),
+      )
+      .min(1)
+      .max(500),
+  }),
   convert: z.object({ ...common, to: unit, density: opt }),
   batch: z.object({
     ...common,
@@ -79,6 +101,8 @@ export const schemas = {
   }),
 };
 export const descriptions = {
+  ...labDesc,
+  bulk: "Evaluate up to 500 independent tool calls with per-row errors. No nested bulk.",
   convert:
     "Convert units. Density in g/mL, drop in mL/drop. fl oz and gal are US.",
   batch: "Split final quantity by final percentages. Same basis as unit.",
@@ -196,8 +220,30 @@ const axes = [
   /sweet|甜/i,
   /mint|cool|凉|薄荷/i,
 ];
+export function switchRows(rows, from, to) {
+  if (from === to) return rows;
+  const converted = run("basis", { amount: 100, basis: from, rows });
+  return rows.map((x, i) => ({
+    ...x,
+    percent: Math.min(100, converted.rows[i][to]),
+    ...(x.blendRows?.length
+      ? { blendRows: switchRows(x.blendRows, from, to) }
+      : {}),
+  }));
+}
 function formula({ amount, unit, rows, basis, precision, pieces, drop }) {
   check(Math.abs(sum(rows, (r) => r.percent) - 100) < 1e-7, "TOTAL");
+  for (const r of rows)
+    if (r.blendRows)
+      check(Math.abs(sum(r.blendRows, (x) => x.percent) - 100) < 1e-6, "TOTAL");
+  const aromaRows = rows.flatMap((r) =>
+    r.blendRows?.length
+      ? r.blendRows.map((x) => ({
+          ...x,
+          percent: (x.percent * r.percent) / 100,
+        }))
+      : [r],
+  );
   const active = rows.filter((r) => r.percent > 0),
     byMass = basis === "mass";
   let density = null;
@@ -251,9 +297,9 @@ function formula({ amount, unit, rows, basis, precision, pieces, drop }) {
     boiling,
     flashEstimate: flashEstimate(valid),
     aroma: axes.map((re) =>
-      sum(valid, (r) => (re.test(r.odor || "") ? r.percent : 0)),
+      sum(aromaRows, (r) => (re.test(r.odor || "") ? r.percent : 0)),
     ),
-    aromaCoverage: sum(valid, (r) => (r.odor ? r.percent : 0)),
+    aromaCoverage: sum(aromaRows, (r) => (r.odor ? r.percent : 0)),
   };
 }
 function dose({ amount, unit, mode, value, pieces, density, strength }) {
@@ -301,6 +347,16 @@ function coa({ text, unit }) {
   return { rows, skipped, total: sum(rows, (r) => r.percent) };
 }
 const funcs = {
+  ...labTools,
+  bulk: ({ calls }) =>
+    calls.map(({ tool, args }) => {
+      try {
+        check(tool !== "bulk", "TOOL");
+        return explain(tool, args);
+      } catch (e) {
+        return { tool, error: e.message };
+      }
+    }),
   convert,
   batch: (p) => split(p, false),
   reverse: (p) => split(p, true),
@@ -311,7 +367,16 @@ const funcs = {
   servings: ({ each, pieces, unit }) => ({ amount: each * pieces, unit }),
   lookup: ({ query }) =>
     library.filter((r) =>
-      [r.name, r.zh, r.cas, r.odor, r.scent]
+      [
+        r.name,
+        r.zh,
+        r.cas,
+        r.odor,
+        r.scent,
+        r.formula,
+        r.ikey,
+        ...(r.aliases || []),
+      ]
         .join(" ")
         .toLowerCase()
         .includes(query.toLowerCase()),
@@ -328,4 +393,64 @@ export function run(tool, params) {
     return x;
   });
   return result;
+}
+
+const methods = {
+  batch: "Aᵢ = total × repeat × pᵢ / 100",
+  reverse: "final = base / (1 − Σp/100)",
+  adjust: "A(c−t)/t or A(t−c)/(1−t)",
+  convert: "m = ρV; exact unit factors",
+  normalize: "remaining × weight / sum(unlocked)",
+  formula: "Σ mᵢ = Σ ρᵢVᵢ; cost = Σ mᵢ priceᵢ",
+  dose: "stock g = mg / (10 × strength %)",
+  servings: "each × units",
+  solve: "T = A + B, A = T × p/100",
+  basis: "mᵢ = ρᵢVᵢ; fraction = part / sum",
+  purity: "amount × nominal / actual",
+  dilution: "stock = target amount × target % / previous %",
+  merge: "Σ(mᵢpᵢ)/Σmᵢ",
+  temperature: "linear interpolation only",
+  planning: "feed = target / yield; σ² = Σ(∂f/∂mᵢ × σᵢ)²",
+  optimize:
+    "LP/MILP with sum(x)=100, row bounds and optional cost and stock caps",
+  costing: "material / yield + units × packaging + fixed",
+  application: "gross = each × units / yield",
+  expand: "sum products of fractions along each path",
+  compare: "delta = current − first, percentage points",
+  report: "mass % = mg/g ÷ 10 = mg/kg ÷ 10000",
+  documents: "gross = net / yield",
+  intent: "Keyword routing, no action taken",
+};
+export function explain(tool, args) {
+  const result = run(tool, args);
+  let sources = new Set([
+    "https://github.com/zaneyan01/open-terpene-calculator/blob/main/METHODS.md",
+  ]);
+  for (let x of [
+    ...(args.rows || []),
+    ...(tool === "lookup" ? result : tool === "report" ? result.rows : []),
+  ])
+    if (x.source) sources.add(x.source);
+  let uncertainty = [];
+  if (tool === "formula") {
+    if (result.density == null) uncertainty.push("Missing density");
+    if (result.cost == null) uncertainty.push("Incomplete pricing");
+    uncertainty.push("Ideal estimates only. Not for safety decisions.");
+  }
+  if (["coa", "report"].includes(tool))
+    uncertainty.push("Review units, identity, qualifiers and skipped rows.");
+  if (tool === "optimize")
+    uncertainty.push("Check feasibility and trade-offs. Time-limited solver.");
+  if (tool === "planning")
+    uncertainty.push(
+      "Independent uncertainties. Defaults to resolution / sqrt(12).",
+    );
+  return {
+    tool,
+    result,
+    method: methods[tool] || descriptions[tool],
+    assumptions: descriptions[tool],
+    sources: [...sources],
+    uncertainty,
+  };
 }

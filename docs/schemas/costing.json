@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "perG": {
+      "type": "number",
+      "minimum": 0
+    },
+    "orders": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "units": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "grams": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "pack": {
+            "default": 0,
+            "type": "number",
+            "minimum": 0
+          },
+          "fixed": {
+            "default": 0,
+            "type": "number",
+            "minimum": 0
+          },
+          "loss": {
+            "default": 0,
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMaximum": 100
+          }
+        },
+        "required": [
+          "units",
+          "grams"
+        ]
+      }
+    }
+  },
+  "required": [
+    "perG",
+    "orders"
+  ]
+}

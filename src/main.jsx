@@ -16,6 +16,9 @@ import { calc, decode, encode, defaults, safe } from "./state";
 import { Quick, Field, t, language, fmt, title, label } from "./ui";
 import { Materials, Formula } from "./formula";
 import "./style.css";
+import "./lab.css";
+const Workspace = React.lazy(() => import("./workspace.jsx"));
+
 function read(k, otherwise) {
   try {
     return JSON.parse(localStorage.getItem("ot-" + k)) ?? otherwise;
@@ -33,7 +36,7 @@ if (location.hash.startsWith("#f="))
   }
 const repo = "https://github.com/zaneyan01/open-terpene-calculator";
 const install =
-  repo + "/releases/download/v1.0.0/open-terpene-calculator-1.0.0.tgz";
+  repo + "/releases/download/v3.0.0/open-terpene-calculator-3.0.0.tgz";
 const config = JSON.stringify(
   {
     mcpServers: {
@@ -53,8 +56,8 @@ function AI({ copy }) {
       <ol>
         <li>
           {t(
-            "Install Node.js 22 or later. Open a client that supports local MCP, such as Claude Desktop.",
-            "安装 Node.js 22 或更高版本，打开支持本地 MCP 的客户端，例如 Claude Desktop。",
+            "Install Node.js 22.12 or later. Open a client that supports local MCP, such as Claude Desktop.",
+            "安装 Node.js 22.12 或更高版本，打开支持本地 MCP 的客户端，例如 Claude Desktop。",
           )}
         </li>
         <li>
@@ -77,13 +80,14 @@ function AI({ copy }) {
       </button>
       <small>
         {t(
-          "This is a local stdio service. Remote-only clients such as ChatGPT web need a separately hosted HTTPS connector. This static site does not provide one. Do not send private formulas to an AI service.",
-          "这是本机 stdio 服务。ChatGPT 网页等仅支持远程连接的客户端需要另行托管 HTTPS 接口。本站不提供远程服务，请勿将保密配方传给 AI。",
+          "27 tools. The local server uses stdio. For remote clients, deploy the included HTTP worker at /mcp. No report or stock records are automatically sent to AI.",
+          "共 27 个工具。本地连接使用 stdio。远程客户端需要部署仓库内的 HTTP 服务，路径为 /mcp。不会自动向 AI 提交本机的报告和库存。",
         )}
       </small>
       <div className="toolbar">
         <a href="./schemas/tools.json">JSON Schema</a>
         <a href="./llms.txt">llms.txt</a>
+        <a href="./materials.json">{t("Database", "原料数据")}</a>
         <a href={repo}>GitHub</a>
       </div>
     </article>
@@ -175,6 +179,7 @@ function App() {
   let [zh, Z] = useState(read("lang", navigator.language.startsWith("zh"))),
     [d, D] = useState(initial),
     [page, P] = useState(initial.page),
+    [tab, T] = useState(0),
     [custom, M] = useState(read("custom", [])),
     [history, H] = useState(read("history", [])),
     [modal, O] = useState(""),
@@ -186,12 +191,18 @@ function App() {
   let set = (patch) => D((old) => ({ ...old, ...patch })),
     r = calc(d);
   const pages = t(
-    ["Calculator", "Formulas", "Materials", "AI tools"],
-    ["计算器", "配方", "材料库", "AI 工具"],
+    ["Calculator", "Formulas", "Materials", "Workbench", "AI tools"],
+    ["计算器", "配方", "材料库", "工作区", "AI 工具"],
   );
   const headings = t(
-    ["Terpene calculator", "Formula editor", "Material library", "AI tools"],
-    ["萜烯调配计算器", "配方编辑器", "材料库", "AI 工具"],
+    [
+      "Terpene calculator",
+      "Formula editor",
+      "Material library",
+      "Workbench",
+      "AI tools",
+    ],
+    ["萜烯调配计算器", "配方编辑器", "材料库", "工作区", "AI 工具"],
   );
   function notify(s) {
     N(s);
@@ -219,6 +230,10 @@ function App() {
     P(x.page);
     O("");
     window.scrollTo(0, 0);
+  }
+  function go(i) {
+    T(i);
+    nav(3);
   }
   function nav(i) {
     P(i);
@@ -385,9 +400,9 @@ function App() {
             </p>
           )}
           {page === 0 ? (
-            <Quick {...{ d, set, r, edit }} />
+            <Quick {...{ d, set, r, edit, go }} />
           ) : page === 1 ? (
-            <Formula {...{ d, set, r, history, load, custom, notify }} />
+            <Formula {...{ d, set, r, history, load, custom, notify, go }} />
           ) : page === 2 ? (
             <Materials
               {...{ custom, add, notify }}
@@ -398,6 +413,21 @@ function App() {
                 }
               }}
             />
+          ) : page === 3 ? (
+            <React.Suspense fallback={<p>…</p>}>
+              <Workspace
+                {...{
+                  doc: d.page === 1 ? d : drafts.current[1],
+                  custom,
+                  history,
+                  load,
+                  nav,
+                  go,
+                  tab,
+                  notify,
+                }}
+              />
+            </React.Suspense>
           ) : (
             <AI copy={copy} />
           )}
@@ -409,7 +439,7 @@ function App() {
               TERPLAX
             </a>
           </span>
-          <a href={repo}>GitHub · v1.0.0</a>
+          <a href={repo}>GitHub · v3.0.0</a>
         </footer>
         {modal && (
           <dialog

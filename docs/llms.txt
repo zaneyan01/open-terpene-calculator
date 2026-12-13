@@ -1,11 +1,13 @@
 # Open Terpene Calculator
-> Local arithmetic for formulation. No hosted API. No private data required.
+> Local arithmetic for formulation. Optional self-hosted HTTP adapter. No private data required.
 
 - [Tools and JSON Schemas](./schemas/tools.json)
 - [Methods and restrictions](./METHODS.md)
 - [Source and local MCP setup](https://github.com/zaneyan01/open-terpene-calculator)
-- [Release package](https://github.com/zaneyan01/open-terpene-calculator/releases/download/v1.0.0/open-terpene-calculator-1.0.0.tgz)
+- [Release package](https://github.com/zaneyan01/open-terpene-calculator/releases/download/v3.0.0/open-terpene-calculator-3.0.0.tgz)
 
-Use batch, reverse, adjust, convert, formula, normalize, servings, dose, lookup, coa.
+- [Database](./materials.json) and [provenance](./DATA.md)
+
+Available tools include solve, basis, purity, dilution, merge, expand, compare, temperature, planning, optimize, costing, application, report, audit, intent, documents, bulk, convert, batch, reverse, adjust, normalize, formula, servings, dose, lookup, coa.
 Specify mass or volume explicitly. ppm is mg/kg. Never infer missing densities or recommended concentrations.
 Null means unavailable. Do not use flash estimates to determine safety, shipping or regulatory classification.

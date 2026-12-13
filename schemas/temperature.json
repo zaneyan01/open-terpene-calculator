@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "density": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "t1": {
+      "type": "number"
+    },
+    "density2": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "t2": {
+      "type": "number"
+    },
+    "target": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "density",
+    "t1",
+    "density2",
+    "t2",
+    "target"
+  ]
+}

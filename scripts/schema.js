@@ -1,6 +1,6 @@
 import { schemas, descriptions } from "../engine/index.js";
 import { z } from "zod";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync, copyFileSync } from "node:fs";
 const tools = Object.entries(schemas).map(([name, schema]) => ({
   name,
   description: descriptions[name],
@@ -15,3 +15,6 @@ for (const dir of ["schemas", "public/schemas"]) {
     );
   writeFileSync(dir + "/tools.json", JSON.stringify(tools, null, 2));
 }
+copyFileSync("engine/catalog.json", "public/materials.json");
+for (const file of ["METHODS.md", "DATA.md"])
+  copyFileSync(file, "public/" + file);

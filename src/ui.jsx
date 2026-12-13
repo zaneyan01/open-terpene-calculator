@@ -1,5 +1,5 @@
 import React from "react";
-import { units, isMass } from "../engine/index.js";
+import { switchRows, run, units, isMass } from "../engine/index.js";
 import {
   ChevronDown,
   Beer,
@@ -181,6 +181,92 @@ export function Metric({ l, v, unit = "" }) {
 }
 export function Basis({ d, set, formula = false }) {
   let m = formula ? d.basis === "mass" : isMass(d.unit);
+  function change(b) {
+    if (b === m) return;
+    if (formula) {
+      if (!d.rows.length) {
+        set({ basis: b ? "mass" : "volume" });
+        return;
+      }
+      try {
+        const basis = b ? "mass" : "volume";
+        set({ basis, rows: switchRows(d.rows, d.basis, basis) });
+      } catch {
+        if (d.rows.some((x) => x.blendRows)) {
+          alert(
+            t(
+              "Provide densities for all constituents of nested snapshots first.",
+              "请先补齐嵌套快照内的所有组分密度。",
+            ),
+          );
+          return;
+        }
+        if (
+          confirm(
+            t(
+              "Cannot convert without complete densities and percentages. Reinterpret the numbers on the new basis instead?",
+              "密度或比例不完整，不能等量互转。是否保留数字并按新基准重新解释？",
+            ),
+          )
+        )
+          set({ basis: b ? "mass" : "volume" });
+      }
+      return;
+    }
+    let unit = b ? "g" : "mL";
+    try {
+      const k = d.scene ? "each" : "amount";
+      const v = run("convert", {
+        amount: d[k],
+        unit: d.unit,
+        to: m ? "g" : "mL",
+        drop: d.drop,
+      }).amount;
+      const dist = (target, dil = 0) =>
+        run("basis", {
+          basis: m ? "mass" : "volume",
+          amount: v,
+          rows: [
+            { name: "T", percent: target, density: d.terpD },
+            { name: "B", percent: 100 - target - dil, density: d.baseD },
+            { name: "D", percent: dil, density: d.dilD },
+          ],
+        });
+      const ratio = d.mode === "adjust" ? 0 : d.diluent,
+        part = dist(d.target, ratio),
+        cur = d.mode === "adjust" ? dist(d.current) : part;
+      const key = b ? "mass" : "volume";
+      const quantity =
+        d.mode === "reverse"
+          ? run("convert", {
+              amount: d.amount,
+              unit: d.unit,
+              to: unit,
+              density: d.baseD,
+              drop: d.drop,
+            }).amount
+          : b
+            ? cur.g
+            : cur.mL;
+      set({
+        unit,
+        [k]: quantity,
+        target: part.rows[0][key],
+        diluent: part.rows[2][key],
+        ...(d.mode === "adjust" ? { current: cur.rows[0][key] } : {}),
+      });
+    } catch {
+      if (
+        confirm(
+          t(
+            "Densities or inputs missing. Change basis and keep numbers unchanged?",
+            "密度或输入缺失。是否保留数字并按新基准重新解释？",
+          ),
+        )
+      )
+        set({ unit });
+    }
+  }
   return (
     <div className="basis">
       <strong>{t("Basis", "比例基准")}</strong>
@@ -188,13 +274,7 @@ export function Basis({ d, set, formula = false }) {
         <button
           key={String(b)}
           aria-pressed={m === b}
-          onClick={() =>
-            set(
-              formula
-                ? { basis: b ? "mass" : "volume" }
-                : { unit: b ? "g" : "mL" },
-            )
-          }
+          onClick={() => change(b)}
         >
           <i />
           {b ? t("Mass (g)", "质量 (g)") : t("Volume (mL)", "体积 (mL)")}
@@ -286,7 +366,7 @@ export function Scenes({ d, set }) {
     </section>
   );
 }
-export function Quick({ d, set, r, edit }) {
+export function Quick({ d, set, r, edit, go }) {
   let { mode, scene, unit } = d,
     p = { d, set },
     conv = mode === "convert",
@@ -518,6 +598,7 @@ export function Quick({ d, set, r, edit }) {
                     />
                   ),
                 )}
+                {unit !== "drop" && drop}
                 <Precision {...p} />
                 <small>
                   {t(
@@ -630,6 +711,11 @@ export function Quick({ d, set, r, edit }) {
                   ))}
                 </div>
               </div>
+              {d.drop > 0 && r.mL != null && (
+                <small>
+                  {t("Total drops", "合计滴数")} {fmt(r.mL / d.drop)}
+                </small>
+              )}
               <button className="primary" onClick={edit}>
                 {t("Edit formula", "编辑配方")} <ArrowRight />
               </button>
@@ -638,6 +724,17 @@ export function Quick({ d, set, r, edit }) {
         </article>
       </div>
       <Scenes {...p} />
+      <div className="shortcuts toolbar">
+        <button onClick={() => go(0)}>
+          {t("Advanced calculations", "高级计算")} →
+        </button>
+        <button onClick={() => go(1)}>
+          {t("All applications", "全部应用场景")} →
+        </button>
+        <button onClick={() => go(9)}>
+          {t("Read a COA", "识别检测报告")} →
+        </button>
+      </div>
       <p className="note">
         {t(
           "Example values only. Check supplier data and suitability for your use.",

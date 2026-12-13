@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "units": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "each": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "percent": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "loss": {
+      "default": 0,
+      "type": "number",
+      "minimum": 0,
+      "exclusiveMaximum": 100
+    },
+    "rate": {
+      "anyOf": [
+        {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "capacity": {
+      "anyOf": [
+        {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "density": {
+      "anyOf": [
+        {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "stock": {
+      "default": 100,
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 100
+    },
+    "baseRatio": {
+      "default": false,
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "units",
+    "each",
+    "percent"
+  ]
+}

@@ -1,3 +1,5 @@
+import { Directory } from "./catalog";
+import { Nest } from "./research";
 import React, { useState } from "react";
 import {
   Plus,
@@ -101,50 +103,7 @@ export function Materials({ custom, save, add, notify }) {
           "仅列参考规格。密度单位 g/mL，温度单位 °C。横线表示待补，使用前请核对链接中的具体规格。",
         )}
       </small>
-      {!matches.length && <p>{t("No matches", "没有匹配项")}</p>}
-      <div>
-        {matches.map((r, i) => (
-          <div className="material" key={i}>
-            <div>
-              <strong>{title(r)}</strong>
-              <small>
-                {r.cas || "—"} · {label(r.category)}
-              </small>
-            </div>
-            <div>
-              {t(r.odor, r.scent || r.odor) || "—"}
-              <small>
-                {t("Density", "密度")} {r.density ?? "—"}{" "}
-                {r.temp ? "@ " + r.temp + "°C" : ""}
-              </small>
-            </div>
-            <div>
-              {t("Boiling", "沸点")} {r.bp ?? "—"}
-              {r.high && r.high !== r.bp ? "–" + r.high : ""}
-              <small>
-                {t("Flash", "闪点")} {r.flash ?? "—"}
-              </small>
-            </div>
-            {r.source ? (
-              <a href={r.source} rel="noreferrer" target="_blank">
-                {t("Source", "来源")} <ExternalLink />
-              </a>
-            ) : (
-              <button
-                title={t("Delete", "删除")}
-                aria-label={t("Delete", "删除")}
-                onClick={() => save(custom.filter((x) => x !== r))}
-              >
-                <Trash2 />
-              </button>
-            )}
-            <button onClick={() => add(r)}>
-              <Plus />
-              {t("Add", "添加")}
-            </button>
-          </div>
-        ))}
-      </div>
+      <Directory {...{ matches, add, custom, save, query }} />
     </article>
   );
 }
@@ -212,7 +171,7 @@ function Radar({ r, compare }) {
     </div>
   );
 }
-export function Formula({ d, set, r, custom, history, notify, load }) {
+export function Formula({ d, set, r, custom, history, notify, load, go }) {
   const p = { d, set },
     rows = d.rows,
     [coa, C] = useState(""),
@@ -245,7 +204,12 @@ export function Formula({ d, set, r, custom, history, notify, load }) {
   }
   function change(i, patch) {
     if ("bp" in patch) patch.high = patch.bp;
-    if ("name" in patch) patch.zh = null;
+    if ("name" in patch) {
+      patch.zh = null;
+      patch.source = null;
+      patch.cas = null;
+    }
+    if ("cas" in patch) patch.source = null;
     if ("odor" in patch) patch.scent = null;
 
     let a = rows.map((x, j) => (j === i ? { ...x, ...patch } : x));
@@ -299,6 +263,9 @@ export function Formula({ d, set, r, custom, history, notify, load }) {
               </option>
             ))}
           </select>
+          <Nest {...{ d, set, history, notify }} />
+          <button onClick={() => go(2)}>{t("Analyze", "配方分析")}</button>
+          <button onClick={() => go(5)}>{t("Plan", "生产计划")}</button>
           <button
             disabled={!rows.length}
             onClick={() => set({ rows: balance(rows) })}

@@ -50,7 +50,7 @@ Research snapshot, 2026-12-13. Representative public tools, not an exhaustive ma
 35. MCP stdio / 本机工具接口
 36. Schemas, llms.txt and setup / 机器可读定义与接入页
 
-## Should · 应该有
+## Additional tools · 已有扩展
 37. Independent diluent fraction / 独立稀释剂比例
 38. Repeat batches / 多批次
 39. Water-soluble stock strength / 水溶制剂有效含量
@@ -60,8 +60,51 @@ Research snapshot, 2026-12-13. Representative public tools, not an exhaustive ma
 43. Explicit ppm mass vs mg/L / 区分质量 ppm 与 mg/L
 44. Ingredient lookup for agents / AI 原料查询
 
-## Later · 路线图
-- Lot-specific density vs temperature and measured shrinkage / 批次温度曲线及实测体积收缩
-- Validated nonideal model, laboratory comparison / 非理想模型与实验对照
-- Additional locales, signed import templates and more COA layouts / 更多语言、签名模板与更多报告版式
-- Multi-carrier stock decomposition and inventory accounting / 复合载体拆分与库存
+## Workbench and data · 新增功能
+
+45. Solve missing quantities / 多变量反算
+46. Preserve composition across bases / 质量与体积配比互换
+47. Purity / 纯度补偿
+48. Serial dilution / 逐级稀释
+49. Merge batches / 多批合并
+50. Density interpolation / 温度密度插值
+51. Nested blends and path tree / 子配方与路径树
+52. Combined raw totals / 逐层展开合并同料
+53. Sankey / 配方流向图
+54. Sensory wheel / 香气轮
+55. Heat map and differences / 多版本热图和差异
+56. Cost distribution / 成本贡献图
+57. Composition waterfall / 配比变化瀑布图
+58. Uncertainty / 误差传播与图表
+59. Optimization / 锁定、禁用、上下限、库存和预算约束下的候选配方
+60. Notebook / 带照片与改动原因的实验档案
+61. Blind panel / 盲样与多人评分
+62. Structure and identifiers / 结构、别名和物性来源
+63. Material screening / 范围筛选与原料对照
+64. Data export / 独立数据包与选中结果下载
+65. Application workbench / 16 个场景入口，含宠物用品资料记录
+66. Containers / 瓶数与罐容
+67. Consumption / 喷次和日用量
+68. Wax basis / 按蜡重换算
+69. Yield / 按损耗反推投料
+70. Batch floor / 最小称量与最小批量
+71. Stock limits / 最大可产量与缺料
+72. Inventory / 批号、到期与库存台账
+73. Weighing / 逐项实称、暂停和恢复
+74. Reconciliation / 超差拦截、确认扣库与归档
+75. Order economics / 多规格、固定开支与包装成本
+76. PDF and image OCR / 本机识别报告
+77. Report review / 检出限、单位、重复项与未识别行
+78. Report trends / 批次趋势和偏差
+79. Purchase and weighing documents / 采购与称量清单
+80. Bulk requests / 批量计算与逐项报错
+81. Audit / 按用户条件审查配方
+82. Intent / 中英文关键词匹配工具
+83. Traces / 结果附方法、来源及不确定性
+84. Remote MCP / 可独立部署的 HTTP 接口
+
+## Later · 后续验证
+
+- Validated nonideal models, contraction and laboratory comparisons / 非理想模型、体积收缩和实验验证
+- More report layouts and source-verified properties / 更多报告版式与可核对物性
+- Full workspace backup including photos / 连同照片的全工作区备份

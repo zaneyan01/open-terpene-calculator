@@ -1,5 +1,1389 @@
 [
   {
+    "name": "solve",
+    "description": "Solve final = base + active and active = final × percent/100 using two or more known values in one unit.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "total": {
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "base": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "active": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "percent": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "basis",
+    "description": "Preserve physical composition. Input total in g for mass or mL for volume. Density in g/mL.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "basis": {
+          "type": "string",
+          "enum": [
+            "mass",
+            "volume"
+          ]
+        },
+        "amount": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "rows": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "cas": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "percent": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "price": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "density": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "stock": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "low": {
+                "default": 0,
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "highLimit": {
+                "default": 100,
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "locked": {
+                "type": "boolean"
+              },
+              "ban": {
+                "type": "boolean"
+              },
+              "uncertainty": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "purity": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 100
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "percent"
+            ]
+          }
+        }
+      },
+      "required": [
+        "basis",
+        "amount",
+        "rows"
+      ]
+    }
+  },
+  {
+    "name": "purity",
+    "description": "Correct a weighed nominal amount for actual purity, optionally hold total mass fixed.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "nominal": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 100
+        },
+        "actual": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 100
+        },
+        "amount": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "total": {
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "nominal",
+        "actual",
+        "amount"
+      ]
+    }
+  },
+  {
+    "name": "dilution",
+    "description": "Mass-based serial dilution. Each stage uses stock from previous stage. Amount is desired total at that stage.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "initial": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 100
+        },
+        "stages": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "amount": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "percent": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "amount",
+              "percent"
+            ]
+          }
+        }
+      },
+      "required": [
+        "initial",
+        "stages"
+      ]
+    }
+  },
+  {
+    "name": "merge",
+    "description": "Combine batches with initial mass and mass percent. Use one mass unit.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "lots": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "amount": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "percent": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "amount",
+              "percent"
+            ]
+          }
+        }
+      },
+      "required": [
+        "lots"
+      ]
+    }
+  },
+  {
+    "name": "expand",
+    "description": "Resolve a named acyclic graph of subformulas, merging identical CAS or exact names. Use one basis throughout.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "minLength": 1
+        },
+        "formulas": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "rows": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "cas": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "percent": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    "price": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "density": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "stock": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "low": {
+                      "default": 0,
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    "highLimit": {
+                      "default": 100,
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    },
+                    "ban": {
+                      "type": "boolean"
+                    },
+                    "uncertainty": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "purity": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "exclusiveMinimum": 0,
+                          "maximum": 100
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "ref": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "percent"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "name",
+              "rows"
+            ]
+          }
+        }
+      },
+      "required": [
+        "root",
+        "formulas"
+      ]
+    }
+  },
+  {
+    "name": "compare",
+    "description": "Compare named compositions on the same basis, as percentage-point differences from first.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "formulas": {
+          "minItems": 2,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "rows": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "cas": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "percent": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    "price": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "density": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "stock": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "low": {
+                      "default": 0,
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    "highLimit": {
+                      "default": 100,
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    },
+                    "ban": {
+                      "type": "boolean"
+                    },
+                    "uncertainty": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "purity": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "exclusiveMinimum": 0,
+                          "maximum": 100
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "ref": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "percent"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "name",
+              "rows"
+            ]
+          }
+        }
+      },
+      "required": [
+        "formulas"
+      ]
+    }
+  },
+  {
+    "name": "temperature",
+    "description": "Linearly interpolate density between two measured temperature points. No extrapolation.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "density": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "t1": {
+          "type": "number"
+        },
+        "density2": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "t2": {
+          "type": "number"
+        },
+        "target": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "density",
+        "t1",
+        "density2",
+        "t2",
+        "target"
+      ]
+    }
+  },
+  {
+    "name": "planning",
+    "description": "Mass plan in grams. Includes yield, stock, minimum batch under rounding, and independent standard uncertainties in grams.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "rows": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "cas": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "percent": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "price": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "density": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "stock": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "low": {
+                "default": 0,
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "highLimit": {
+                "default": 100,
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "locked": {
+                "type": "boolean"
+              },
+              "ban": {
+                "type": "boolean"
+              },
+              "uncertainty": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "purity": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 100
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "percent"
+            ]
+          }
+        },
+        "total": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "loss": {
+          "default": 0,
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMaximum": 100
+        },
+        "step": {
+          "default": 0.01,
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "relative": {
+          "default": 1,
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 100
+        },
+        "pieces": {
+          "default": 1,
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "rows",
+        "total"
+      ]
+    }
+  },
+  {
+    "name": "optimize",
+    "description": "Constrained mass percentages. Price per g, stock in g. Set low/highLimit, locks or bans, cost budget and stock limits.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "rows": {
+          "minItems": 1,
+          "maxItems": 80,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "cas": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "percent": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "price": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "density": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "stock": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "low": {
+                "default": 0,
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "highLimit": {
+                "default": 100,
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "locked": {
+                "type": "boolean"
+              },
+              "ban": {
+                "type": "boolean"
+              },
+              "uncertainty": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "purity": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 100
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "percent"
+            ]
+          }
+        },
+        "total": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "budget": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "goal": {
+          "default": "cost",
+          "type": "string",
+          "enum": [
+            "cost",
+            "fewest",
+            "stock"
+          ]
+        },
+        "limitStock": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "rows",
+        "total"
+      ]
+    }
+  },
+  {
+    "name": "costing",
+    "description": "Cost per order. Enter material price per g, packaging per unit, fixed costs per order and loss %.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "perG": {
+          "type": "number",
+          "minimum": 0
+        },
+        "orders": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "units": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "grams": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "pack": {
+                "default": 0,
+                "type": "number",
+                "minimum": 0
+              },
+              "fixed": {
+                "default": 0,
+                "type": "number",
+                "minimum": 0
+              },
+              "loss": {
+                "default": 0,
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMaximum": 100
+              }
+            },
+            "required": [
+              "units",
+              "grams"
+            ]
+          }
+        }
+      },
+      "required": [
+        "perG",
+        "orders"
+      ]
+    }
+  },
+  {
+    "name": "application",
+    "description": "Units × individual size, active percentage, optional loss, usage rate, capacity, stock strength. Same units throughout. Density only for mL to g.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "units": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "each": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "percent": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "loss": {
+          "default": 0,
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMaximum": 100
+        },
+        "rate": {
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "capacity": {
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "density": {
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stock": {
+          "default": 100,
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 100
+        },
+        "baseRatio": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "units",
+        "each",
+        "percent"
+      ]
+    }
+  },
+  {
+    "name": "report",
+    "description": "Extract two-column mass-based data. Qualifiers and unrecognized lines are retained. Never infer missing values.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit": {
+          "default": "%",
+          "type": "string",
+          "enum": [
+            "%",
+            "mg/g",
+            "mg/kg",
+            "ppm"
+          ]
+        }
+      },
+      "required": [
+        "text"
+      ]
+    }
+  },
+  {
+    "name": "audit",
+    "description": "Review percentages, identities, missing inputs and user-supplied bounds. No safety judgment.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "rows": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "cas": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "percent": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "price": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "density": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "stock": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "low": {
+                "default": 0,
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "highLimit": {
+                "default": 100,
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "locked": {
+                "type": "boolean"
+              },
+              "ban": {
+                "type": "boolean"
+              },
+              "uncertainty": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "purity": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 100
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "percent"
+            ]
+          }
+        },
+        "limits": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "low": {
+                "default": 0,
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "highLimit": {
+                "default": 100,
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "name"
+            ]
+          }
+        }
+      },
+      "required": [
+        "rows"
+      ]
+    }
+  },
+  {
+    "name": "intent",
+    "description": "Suggest a tool from a Chinese or English prompt without executing it.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "query"
+      ]
+    }
+  },
+  {
+    "name": "documents",
+    "description": "Produce CSV weighing and purchase lists. Mass percentages, total in grams, stock in grams.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "rows": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "cas": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "percent": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "price": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "density": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "stock": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "low": {
+                "default": 0,
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "highLimit": {
+                "default": 100,
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "locked": {
+                "type": "boolean"
+              },
+              "ban": {
+                "type": "boolean"
+              },
+              "uncertainty": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "purity": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 100
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "percent"
+            ]
+          }
+        },
+        "total": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "loss": {
+          "default": 0,
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMaximum": 100
+        },
+        "lot": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rows",
+        "total"
+      ]
+    }
+  },
+  {
+    "name": "bulk",
+    "description": "Evaluate up to 500 independent tool calls with per-row errors. No nested bulk.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "calls": {
+          "minItems": 1,
+          "maxItems": 500,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "tool": {
+                "type": "string"
+              },
+              "args": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              }
+            },
+            "required": [
+              "tool",
+              "args"
+            ]
+          }
+        }
+      },
+      "required": [
+        "calls"
+      ]
+    }
+  },
+  {
     "name": "convert",
     "description": "Convert units. Density in g/mL, drop in mL/drop. fl oz and gal are US.",
     "inputSchema": {
@@ -386,6 +1770,56 @@
               },
               "locked": {
                 "type": "boolean"
+              },
+              "blendRows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "cas": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "density": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "odor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "percent": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    "path": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "percent",
+                    "path"
+                  ]
+                }
               }
             },
             "required": [
@@ -567,6 +2001,56 @@
               },
               "locked": {
                 "type": "boolean"
+              },
+              "blendRows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "cas": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "density": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "odor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "percent": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    "path": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "percent",
+                    "path"
+                  ]
+                }
               }
             },
             "required": [
