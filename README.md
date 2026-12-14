@@ -6,6 +6,12 @@ A bilingual, local-first calculator by [TERPLAX](https://terplax.com). No accoun
 
 中英文免费计算器。输入总量和成品比例即可计算。已有基底选反算，已有混合物选补救。多原料请进入配方页，填写密度和单价，再修改批量与单位即可放大。等比例放大请保持百分比基准不变。应用场景不预填建议添加量。
 
+## Web 3.1 · 首页
+
+[Open the new homepage / 新版直达](https://zaneyan01.github.io/open-terpene-calculator/home.html) · Choose a tool at the top, or select Calculator to jump to the inputs. In Analysis, an empty editor offers a sample draft with fictional values. The engine and data remain at 3.0.0.
+
+首页顶部可直接打开十个工具。点击「计算器」可跳到输入区。首次打开「配方分析」时，可以在空白编辑器中载入虚构示例。示例不会自动保存。计算引擎与数据库仍为 3.0.0。
+
 ## 3.0.0 · Calculator, Database, Engine
 
 - **Calculator** · Start on the calculator or edit a formula. Open Workbench for ten views from reverse calculations to batch reports. 在配方页保存一个版本，再打开工作区做对比、计划、称量和批次复核。

@@ -1,5 +1,12 @@
 # Changes · 更新记录
 
+## Web 3.1 · 2026-12-14
+
+- All ten workbench tools now open from the homepage. The report reader is featured, with a compact results summary on mobile and optional simulated formula for first-time use.
+- 首页直接展示全部十个工作区入口，突出检测报告识别，手机可点结果摘要查看明细。配方编辑器没有内容时可主动载入示例。
+- [Direct homepage](https://zaneyan01.github.io/open-terpene-calculator/home.html) for browsers with an earlier cached version. Online navigations check for an updated page and offline sessions keep the cached copy.
+- 新版直达页兼容已缓存旧版的浏览器。网页优先在线检查新版本，离线仍可使用。计算引擎和数据库版本保持 3.0.0。
+
 ## 3.0.0 · 2026-12-13
 - Added a ten-view workbench, 306 linked ingredient records, structures, an independent database export and local PDF/image recognition.
 - 增加十个工作区模块、306 条来源可查的记录、结构图、独立数据库导出及本地报告识别。

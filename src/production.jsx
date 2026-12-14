@@ -386,7 +386,7 @@ export function Planning({ doc, r, store, write, load, go }) {
     </div>
   );
 }
-export function Run({ store, write, notify }) {
+export function Run({ store, write, notify, go }) {
   let [g, G] = useState(null),
     [lot, L] = useState(""),
     active = store.active;
@@ -613,12 +613,17 @@ export function Run({ store, write, notify }) {
           </>,
         )
       ) : (
-        <p>
-          {t(
-            "Start from Planning. Completed runs appear below.",
-            "请先在生产计划中开始称量。完成批次列在下方。",
-          )}
-        </p>
+        <div className="toolbar">
+          <button className="primary" onClick={() => go(5)}>
+            {t("Open production plan", "前往生产计划")}
+          </button>
+          <p>
+            {t(
+              "Start weighing from your plan. Completed runs appear below.",
+              "从生产计划开始称量，完成的批次会显示在下方。",
+            )}
+          </p>
+        </div>
       )}
       {store.runs.map((a) => (
         <div key={a.id} className="glass stack run">

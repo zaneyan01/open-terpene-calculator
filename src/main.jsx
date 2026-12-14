@@ -11,12 +11,14 @@ import {
   X,
   Trash2,
 } from "lucide-react";
-import { isMass } from "../engine/index.js";
+import { isMass, library, schemas } from "../engine/index.js";
 import { calc, decode, encode, defaults, safe } from "./state";
 import { Quick, Field, t, language, fmt, title, label } from "./ui";
 import { Materials, Formula } from "./formula";
 import "./style.css";
 import "./lab.css";
+import { HomeTools, jumpToCalculator } from "./home";
+
 const Workspace = React.lazy(() => import("./workspace.jsx"));
 
 function read(k, otherwise) {
@@ -353,9 +355,16 @@ function App() {
               <button
                 aria-current={page === i ? "page" : undefined}
                 key={i}
-                onClick={() => nav(i)}
+                onClick={() =>
+                  i === 0 && page === 0 ? jumpToCalculator() : nav(i)
+                }
               >
                 {x}
+                {(i === 2 || i === 4) && (
+                  <span aria-hidden="true" className="nav-total">
+                    {i === 2 ? library.length : Object.keys(schemas).length}
+                  </span>
+                )}
               </button>
             ))}
           </nav>
@@ -371,9 +380,15 @@ function App() {
             {zh ? "EN" : "中文"}
           </button>
         </header>
-        <main>
+        <main className={page === 0 ? "home" : undefined}>
+          {page === 0 && <HomeTools go={go} />}
           <div className="heading">
-            <h1>{headings[page]}</h1>
+            <h1
+              id={page === 0 ? "quick-calc" : undefined}
+              tabIndex={page === 0 ? -1 : undefined}
+            >
+              {headings[page]}
+            </h1>
             {page < 2 && (
               <div className="toolbar">
                 {actions.map(([Icon, l, fn], i) => (
@@ -400,7 +415,7 @@ function App() {
             </p>
           )}
           {page === 0 ? (
-            <Quick {...{ d, set, r, edit, go }} />
+            <Quick {...{ d, set, r, edit }} />
           ) : page === 1 ? (
             <Formula {...{ d, set, r, history, load, custom, notify, go }} />
           ) : page === 2 ? (
@@ -439,7 +454,7 @@ function App() {
               TERPLAX
             </a>
           </span>
-          <a href={repo}>GitHub · v3.0.0</a>
+          <a href={repo}>GitHub · {t("Web", "网页")} 3.1</a>
         </footer>
         {modal && (
           <dialog

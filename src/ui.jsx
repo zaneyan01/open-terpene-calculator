@@ -11,6 +11,7 @@ import {
   Container,
   Leaf,
   ArrowRight,
+  ChevronDownCircle,
   Minus,
   Plus,
 } from "lucide-react";
@@ -366,7 +367,7 @@ export function Scenes({ d, set }) {
     </section>
   );
 }
-export function Quick({ d, set, r, edit, go }) {
+export function Quick({ d, set, r, edit }) {
   let { mode, scene, unit } = d,
     p = { d, set },
     conv = mode === "convert",
@@ -436,6 +437,34 @@ export function Quick({ d, set, r, edit, go }) {
                 </button>
               ))}
             </div>
+          )}
+          {!r.issue && (
+            <button
+              className="mobile-summary"
+              onClick={() => {
+                const results = document.getElementById("quick-results");
+                results.focus({ preventScroll: true });
+                results.scrollIntoView({ block: "center" });
+              }}
+            >
+              <span>
+                {dose
+                  ? t("Stock", "制剂") + " " + fmt(r.stockG) + " g"
+                  : conv
+                    ? fmt(r.amount) + " " + label(r.unit)
+                    : r.parts
+                        .map(
+                          (x, i) =>
+                            label(x.name) +
+                            " " +
+                            fmt([r.terpenes, r.base, r.diluent][i]) +
+                            " " +
+                            label(unit),
+                        )
+                        .join("  ·  ")}
+              </span>
+              <ChevronDownCircle aria-label={t("View results", "查看结果")} />
+            </button>
           )}
           {categories[scene] && (
             <Select
@@ -610,7 +639,12 @@ export function Quick({ d, set, r, edit, go }) {
             </>
           )}
         </article>
-        <article className="glass stack result" aria-live="polite">
+        <article
+          id="quick-results"
+          tabIndex={-1}
+          className="glass stack result"
+          aria-live="polite"
+        >
           <h2>
             {conv ? t("Conversion", "换算结果") : t("Batch result", "配料结果")}
           </h2>
@@ -724,17 +758,6 @@ export function Quick({ d, set, r, edit, go }) {
         </article>
       </div>
       <Scenes {...p} />
-      <div className="shortcuts toolbar">
-        <button onClick={() => go(0)}>
-          {t("Advanced calculations", "高级计算")} →
-        </button>
-        <button onClick={() => go(1)}>
-          {t("All applications", "全部应用场景")} →
-        </button>
-        <button onClick={() => go(9)}>
-          {t("Read a COA", "识别检测报告")} →
-        </button>
-      </div>
       <p className="note">
         {t(
           "Example values only. Check supplier data and suitability for your use.",

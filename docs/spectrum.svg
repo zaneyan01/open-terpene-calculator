@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 205" preserveAspectRatio="none" fill="none">
+  <defs>
+    <pattern id="grid" width="23" height="23" patternUnits="userSpaceOnUse">
+      <path d="M23 0H0V23" stroke="#e3f8ff" opacity=".23"/>
+    </pattern>
+    <linearGradient id="air" x2=".85" y2=".4">
+      <stop stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="white"/>
+    </linearGradient>
+    <mask id="fade"><rect width="360" height="205" fill="url(#air)"/></mask>
+    <linearGradient id="liquid" x2="0" y2="1">
+      <stop stop-color="#99f6ff" stop-opacity=".98"/><stop offset=".55" stop-color="#68ceff" stop-opacity=".64"/><stop offset="1" stop-color="#98baff" stop-opacity=".02"/>
+    </linearGradient>
+    <linearGradient id="front" x2="0.05" y2="1">
+      <stop stop-color="#c0ffff"/><stop offset=".5" stop-color="#57deff" stop-opacity=".55"/><stop offset="1" stop-color="#83fdff" stop-opacity=".06"/>
+    </linearGradient>
+    <path id="wave" d="M-10 176 Q40 173 93 175 C113 176 109 159 117 159 S121 177 132 174 C143 174 145 166 151 167 C166 166 163 128 170 128 C177 128 171 170 187 169 C200 169 197 151 204 151 C210 151 209 165 216 165 C233 165 227 99 237 101 C247 101 242 167 255 167 C267 167 264 141 270 141 C278 141 274 165 283 165 C298 165 289 54 302 54 C313 54 302 160 319 164 C333 166 332 124 340 124 S344 166 369 168"/>
+    <path id="curve" d="M-8 187 C107 184 109 190 123 177 S129 158 139 172 S162 191 177 181 C191 172 183 149 193 149 C201 149 197 181 210 181 C235 181 226 132 240 136 C250 136 252 183 260 180 C268 180 265 107 278 107 C289 107 279 182 302 181 C322 181 314 152 326 152 S324 182 370 180"/>
+  </defs>
+  <g mask="url(#fade)">
+    <rect width="360" height="205" fill="url(#grid)"/>
+    <g stroke="#bce6ff" stroke-width="1.1" opacity=".48">
+      <use href="#wave" transform="translate(-14 -13)"/><use href="#wave" transform="translate(-28 -26)" opacity=".6"/>
+    </g>
+    <use href="#wave" stroke="#b8f8ff" stroke-width="1.65"/>
+    <path d="M-10 176 Q40 173 93 175 C113 176 109 159 117 159 S121 177 132 174 C143 174 145 166 151 167 C166 166 163 128 170 128 C177 128 171 170 187 169 C200 169 197 151 204 151 C210 151 209 165 216 165 C233 165 227 99 237 101 C247 101 242 167 255 167 C267 167 264 141 270 141 C278 141 274 165 283 165 C298 165 289 54 302 54 C313 54 302 160 319 164 C333 166 332 124 340 124 S344 166 369 168V205H-10Z" fill="url(#liquid)"/>
+    <use href="#curve" stroke="white" stroke-width="1.35" fill="url(#front)"/>
+    <path d="M302 4V54M237 57V101M278 107V173" stroke="#fff" stroke-dasharray="2 3"/>
+    <g fill="#fff"><circle cx="302" cy="54" r="4"/><circle cx="237" cy="101" r="3"/><circle cx="278" cy="107" r="3"/></g>
+    <g stroke="#fff" opacity=".6"><circle cx="302" cy="54" r="9"/><circle cx="237" cy="101" r="7"/></g>
+  </g>
+</svg>
